@@ -1677,5 +1677,11 @@
     "Add supplier": "سپلائر شامل کریں",
     "Leave empty if nothing is owed.": "اگر کوئی لین دین باقی نہیں تو خالی چھوڑیں۔",
     "More details (address, area, second phone) can be added later on the Parties page.": "مزید تفصیل (پتہ، علاقہ، دوسرا فون) بعد میں فریقین (کھاتے) صفحے پر شامل کی جا سکتی ہے۔",
-    "\":name\" already exists. Choose them from the list, or add the role on the Parties page.": "\":name\" پہلے سے موجود ہے۔ اسے فہرست سے چنیں، یا فریقین (کھاتے) صفحے پر اس کا کردار شامل کریں۔"
+    "\":name\" already exists. Choose them from the list, or add the role on the Parties page.": "\":name\" پہلے سے موجود ہے۔ اسے فہرست سے چنیں، یا فریقین (کھاتے) صفحے پر اس کا کردار شامل کریں۔",
+    "Nakaasi pay": "نکاسی کی اجرت",
+    "Paid in Nakaasi (per 1,000 bricks)": "نکاسی میں اجرت لاگو (فی 1,000 اینٹ)",
+    "Uncheck for broken bricks (Tooty) that do not earn Nakaasi wages.": "ٹوٹا (ٹوٹی اینٹوں) کے لیے غیر منتخب رکھیں جن پر نکاسی کی اجرت نہیں ملتی۔",
+    "Not included in Nakaasi wages.": "نکاسی کی اجرت میں شامل نہیں۔",
+    "Paid bricks": "اجرت والی اینٹیں",
+    "No wages (unpaid bricks only)": "کوئی اجرت نہیں (صرف بغیر اجرت اینٹیں)"
 }

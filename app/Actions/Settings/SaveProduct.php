@@ -24,6 +24,9 @@ class SaveProduct
         $this->authorizeSettings($actor);
         $input = $this->clean($input);
         $input['is_saleable'] = filter_var($input['is_saleable'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $input['pays_nakaasi_wage'] = array_key_exists('pays_nakaasi_wage', $input)
+            ? filter_var($input['pays_nakaasi_wage'], FILTER_VALIDATE_BOOLEAN)
+            : ($input['kind'] ?? '') === ProductKind::FiredGrade->value;
 
         $kilnId = $this->kilnId();
         $data = Validator::make($input, [
@@ -33,6 +36,7 @@ class SaveProduct
             // Only active units of this kiln (an id from another kiln is simply "invalid").
             'unit_id' => ['required', 'integer', Rule::exists('units', 'id')->where('kiln_id', $kilnId)->where('is_active', true)],
             'is_saleable' => ['boolean'],
+            'pays_nakaasi_wage' => ['boolean'],
             'sort_order' => ['required', 'integer', 'between:0,9999'],
         ])->validate();
 
@@ -42,6 +46,10 @@ class SaveProduct
         // Brick grades and raw bricks are counted as bricks; production and stock depend on it.
         if ($kind !== ProductKind::ByProduct && $unit->code !== Unit::BRICK) {
             throw ValidationException::withMessages(['unit_id' => __('Brick grades and raw bricks must be counted in bricks.')]);
+        }
+
+        if ($kind === ProductKind::RawBrick || $unit->code !== Unit::BRICK) {
+            $data['pays_nakaasi_wage'] = false;
         }
 
         return DB::transaction(function () use ($product, $data): Product {

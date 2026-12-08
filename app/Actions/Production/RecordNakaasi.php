@@ -22,9 +22,10 @@ use Illuminate\Validation\ValidationException;
  * Nakaasi (entry NK-…): fired bricks unloaded and sorted. Each grade or brick by-product (Awal,
  * Doom, Khingar, Tooty, ...) moves from "fired, awaiting Nakaasi" into saleable stock; their total
  * is the number of bricks unloaded. By-products counted in another unit (e.g. Rora by the
- * trolley) are added to saleable stock alongside, without counting as bricks. Badly fired bricks
- * go to "waiting to re-fire" instead: they are not counted as unloaded or paid until they come out
- * in a grade, so each brick earns its Nakaasi wage exactly once.
+ * trolley) are added to saleable stock alongside, without counting as bricks. Only products marked
+ * paid in Nakaasi earn per-1,000 Nakaasi wages (broken bricks such as Tooty do not). Badly fired
+ * bricks go to "waiting to re-fire" instead: they are not counted as unloaded or paid until they
+ * come out in a paid grade, so each paid brick earns its Nakaasi wage exactly once.
  */
 class RecordNakaasi
 {
@@ -69,6 +70,7 @@ class RecordNakaasi
         $products = Product::query()->with('unit')->whereKey(array_column($data['lines'], 'product_id'))->get()->keyBy('id');
         $parsed = [];
         $unloaded = Quantity::zero();
+        $paidBricks = Quantity::zero();
         foreach (array_values($data['lines']) as $index => $line) {
             $product = $products[(int) $line['product_id']];
             $isBrick = $product->unit->code === Unit::BRICK;
@@ -82,6 +84,9 @@ class RecordNakaasi
 
             if ($isBrick) {
                 $unloaded = $unloaded->add($quantity);
+                if ($product->earnsNakaasiWage()) {
+                    $paidBricks = $paidBricks->add($quantity);
+                }
             }
         }
 
@@ -94,7 +99,7 @@ class RecordNakaasi
         $date = Carbon::createFromFormat('Y-m-d', $data['entry_date'])->startOfDay();
         $worker = $this->workerFrom($input['worker_id'] ?? null);
 
-        return $this->posting($idempotencyKey, ProductionEntryKind::Nakaasi, function () use ($actor, $data, $date, $parsed, $unloaded, $refire, $worker, $idempotencyKey): ProductionEntry {
+        return $this->posting($idempotencyKey, ProductionEntryKind::Nakaasi, function () use ($actor, $data, $date, $parsed, $unloaded, $paidBricks, $refire, $worker, $idempotencyKey): ProductionEntry {
             $this->assertStageAllows(StageKind::FiredAwaitingUnloading, null, $date, Quantity::zero()->subtract($unloaded->add($refire)), 'lines');
 
             $entry = $this->createEntry(ProductionEntryKind::Nakaasi, $date, ['quantity' => $unloaded, 'notes' => $data['notes'], 'worker_id' => $worker?->id], $idempotencyKey, $actor);
@@ -107,8 +112,8 @@ class RecordNakaasi
                 $this->move($entry, StageKind::FiredAwaitingUnloading, StageKind::AwaitingRefire, null, $refire, $actor);
             }
 
-            // Unloading is paid for the bricks unloaded (grades and broken ones), not re-fires.
-            $this->payWorker($entry, $worker, $unloaded, $actor);
+            // Unloading pays only brick grades marked paid in Nakaasi (broken bricks like Tooty and re-fires are excluded).
+            $this->payWorker($entry, $worker, $paidBricks, $actor);
 
             return $entry;
         });

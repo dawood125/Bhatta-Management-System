@@ -38,15 +38,15 @@ class KilnDefaults
         ['code' => 'piece', 'name' => 'Piece', 'name_ur' => 'عدد', 'symbol' => 'pcs', 'decimals' => 0, 'system' => false],
     ];
 
-    /** @var list<array{code: string, name: string, name_ur: string, kind: ProductKind, unit: string, saleable: bool}> */
+    /** @var list<array{code: string, name: string, name_ur: string, kind: ProductKind, unit: string, saleable: bool, nakaasi_wage: bool}> */
     public const PRODUCTS = [
-        ['code' => 'awal', 'name' => 'Awal', 'name_ur' => 'اوّل', 'kind' => ProductKind::FiredGrade, 'unit' => 'brick', 'saleable' => true],
-        ['code' => 'doom', 'name' => 'Doom', 'name_ur' => 'دوم', 'kind' => ProductKind::FiredGrade, 'unit' => 'brick', 'saleable' => true],
-        ['code' => 'khingar', 'name' => 'Khingar', 'name_ur' => 'کھنگر', 'kind' => ProductKind::FiredGrade, 'unit' => 'brick', 'saleable' => true],
-        ['code' => 'tile', 'name' => 'Tile', 'name_ur' => 'ٹائل', 'kind' => ProductKind::FiredGrade, 'unit' => 'brick', 'saleable' => true],
-        ['code' => 'tooty', 'name' => 'Tooty (broken)', 'name_ur' => 'ٹوٹا', 'kind' => ProductKind::ByProduct, 'unit' => 'brick', 'saleable' => true],
-        ['code' => 'rora', 'name' => 'Rora', 'name_ur' => 'روڑا', 'kind' => ProductKind::ByProduct, 'unit' => 'trolley', 'saleable' => true],
-        ['code' => 'kachi', 'name' => 'Kachi (raw brick)', 'name_ur' => 'کچی اینٹ', 'kind' => ProductKind::RawBrick, 'unit' => 'brick', 'saleable' => false],
+        ['code' => 'awal', 'name' => 'Awal', 'name_ur' => 'اوّل', 'kind' => ProductKind::FiredGrade, 'unit' => 'brick', 'saleable' => true, 'nakaasi_wage' => true],
+        ['code' => 'doom', 'name' => 'Doom', 'name_ur' => 'دوم', 'kind' => ProductKind::FiredGrade, 'unit' => 'brick', 'saleable' => true, 'nakaasi_wage' => true],
+        ['code' => 'khingar', 'name' => 'Khingar', 'name_ur' => 'کھنگر', 'kind' => ProductKind::FiredGrade, 'unit' => 'brick', 'saleable' => true, 'nakaasi_wage' => true],
+        ['code' => 'tile', 'name' => 'Tile', 'name_ur' => 'ٹائل', 'kind' => ProductKind::FiredGrade, 'unit' => 'brick', 'saleable' => true, 'nakaasi_wage' => true],
+        ['code' => 'tooty', 'name' => 'Tooty (broken)', 'name_ur' => 'ٹوٹا', 'kind' => ProductKind::ByProduct, 'unit' => 'brick', 'saleable' => true, 'nakaasi_wage' => false],
+        ['code' => 'rora', 'name' => 'Rora', 'name_ur' => 'روڑا', 'kind' => ProductKind::ByProduct, 'unit' => 'trolley', 'saleable' => true, 'nakaasi_wage' => false],
+        ['code' => 'kachi', 'name' => 'Kachi (raw brick)', 'name_ur' => 'کچی اینٹ', 'kind' => ProductKind::RawBrick, 'unit' => 'brick', 'saleable' => false, 'nakaasi_wage' => false],
     ];
 
     /** @var list<array{name: string, name_ur: string, subs: list<array{0: string, 1: string}>}> */
@@ -188,6 +188,7 @@ class KilnDefaults
                 'kind' => $product['kind'],
                 'unit_id' => $units[$product['unit']],
                 'is_saleable' => $product['saleable'],
+                'pays_nakaasi_wage' => $product['nakaasi_wage'],
                 'is_active' => true,
                 'sort_order' => ($order + 1) * 10,
             ]);

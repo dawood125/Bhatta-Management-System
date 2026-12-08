@@ -149,6 +149,7 @@
                 {{-- Grades out of Nakaasi --}}
                 @if ($type === ProductionEntryKind::Nakaasi)
                     @php($total = $this->nakaasiTotal())
+                    @php($paidTotal = $this->nakaasiPaidTotal())
                     <div>
                         <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                             <p class="text-sm font-medium text-stone-700">{{ __('Bricks by grade') }}</p>
@@ -161,8 +162,8 @@
                             @foreach ($form['lines'] ?? [] as $l => $line)
                                 @php($product = $this->gradeProducts->firstWhere('id', (int) $line['product_id']))
                                 @if ($product)
-                                    <x-ui.field :label="$product->displayName()" for="grade-{{ $l }}" error="form.lines.{{ $l }}.quantity"
-                                        :hint="$product->unit->code !== Unit::BRICK ? __('Counted by the :unit, not as bricks.', ['unit' => mb_strtolower($product->unit->displayName())]) : null">
+                                    @php($gradeHint = $product->unit->code !== Unit::BRICK ? __('Counted by the :unit, not as bricks.', ['unit' => mb_strtolower($product->unit->displayName())]) : (! $product->earnsNakaasiWage() ? __('Not included in Nakaasi wages.') : null))
+                                    <x-ui.field :label="$product->displayName()" for="grade-{{ $l }}" error="form.lines.{{ $l }}.quantity" :hint="$gradeHint">
                                         <x-ui.input id="grade-{{ $l }}" wire:model.live.debounce.400ms="form.lines.{{ $l }}.quantity" inputmode="decimal" dir="ltr" class="tabular" :suffix="$product->unit->code !== Unit::BRICK ? $product->unit->symbol : null" autocomplete="off" />
                                     </x-ui.field>
                                 @endif
@@ -171,6 +172,10 @@
                         <div class="mt-3 rounded-[var(--radius-control)] bg-stone-50 px-3 py-2 text-sm ring-1 ring-stone-200">
                             <span class="text-stone-600">{{ __('Bricks unloaded') }}:</span>
                             <span class="tabular font-semibold text-stone-900" dir="ltr">{{ $total?->format(0) ?? '—' }}</span>
+                            @if ($total && $paidTotal && ! $paidTotal->equals($total))
+                                · <span class="text-stone-600">{{ __('Paid bricks') }}:</span>
+                                <span class="tabular font-semibold text-stone-900" dir="ltr">{{ $paidTotal->format(0) }}</span>
+                            @endif
                             @if ($total && $total->greaterThan($this->levels['fired_awaiting_unloading']))
                                 <span class="ms-2 text-red-600">{{ __('More than are awaiting Nakaasi.') }}</span>
                             @endif
@@ -194,6 +199,8 @@
                             <span class="text-stone-700">{{ __('Rate') }} <x-ui.money :amount="$this->wages['rate']" class="font-medium" /> {{ __('per 1,000 bricks') }}</span>
                             @if ($this->wages['amount'])
                                 · <span class="font-semibold text-stone-900">{{ __('Wages') }} <x-ui.money :amount="$this->wages['amount']" /></span>
+                            @elseif ($type === ProductionEntryKind::Nakaasi && $total && $total->isPositive() && $paidTotal && $paidTotal->isZero())
+                                · <span class="text-stone-600">{{ __('No wages (unpaid bricks only)') }}</span>
                             @endif
                         @else
                             <span class="text-amber-800">{{ __('No rate on that day. Set one in Categories and rates first.') }}</span>

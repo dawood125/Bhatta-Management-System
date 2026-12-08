@@ -119,6 +119,31 @@ describe('dialogs', function () {
 
         expect(brickStock()['saleable'])->toBe(['awal' => '250']);
     });
+
+    it('excludes Tooty (broken) from the Nakaasi wage preview and saved wages', function () {
+        $nakaasi = makeWorker($this->owner, 'Nakaasi team Javed', 'nakaasi');
+        setLabourRate($this->owner, 'nakaasi', '250');
+        recordPathai($this->owner, '2000');
+        recordLoading($this->owner, '2000');
+        recordFiring($this->owner, '2000');
+
+        Livewire::test(EntryForms::class)
+            ->call('open', 'nakaasi')
+            ->assertSee('Not included in Nakaasi wages.')
+            ->set('form.worker_id', (string) $nakaasi->id)
+            ->set('form.lines.4.quantity', '300')   // Tooty only
+            ->assertSee('No wages (unpaid bricks only)')
+            ->assertSee('Paid bricks')
+            ->set('form.lines.0.quantity', '1000')  // Awal
+            ->assertSee('1,300')                    // Bricks unloaded
+            ->assertSee('1,000')                    // Paid bricks
+            ->assertSee('250.00')                   // Preview wages for 1,000 Awal only
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(workerBalance($nakaasi))->toBe('250.00')
+            ->and(brickStock()['saleable'])->toBe(['awal' => '1,000', 'tooty' => '300']);
+    });
 });
 
 describe('pages', function () {

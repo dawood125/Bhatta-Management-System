@@ -171,7 +171,7 @@ class EntryForms extends Component
 
         $bricks = match (ProductionEntryKind::tryFrom($this->kind)) {
             ProductionEntryKind::Pathai => RecordPathai::preview((string) ($this->form['made'] ?? ''), (string) ($this->form['rejected'] ?? '')),
-            ProductionEntryKind::Nakaasi => $this->nakaasiTotal(),
+            ProductionEntryKind::Nakaasi => $this->nakaasiPaidTotal(),
             default => $this->bricksIn((string) ($this->form['quantity'] ?? '')),
         };
 
@@ -258,6 +258,17 @@ class EntryForms extends Component
     /** Total bricks typed in the Nakaasi form; null while one of them is not a whole number. */
     public function nakaasiTotal(): ?Quantity
     {
+        return $this->nakaasiBricks();
+    }
+
+    /** Paid bricks typed in the Nakaasi form (excludes broken bricks like Tooty); null while invalid. */
+    public function nakaasiPaidTotal(): ?Quantity
+    {
+        return $this->nakaasiBricks(paidOnly: true);
+    }
+
+    private function nakaasiBricks(bool $paidOnly = false): ?Quantity
+    {
         $total = Quantity::zero();
         $products = $this->gradeProducts->keyBy('id');
 
@@ -269,9 +280,13 @@ class EntryForms extends Component
             }
 
             try {
-                $total = $total->add(Quantity::fromInput($text, 0));
+                $quantity = Quantity::fromInput($text, 0);
             } catch (InvalidArgumentException) {
                 return null;
+            }
+
+            if (! $paidOnly || $product->earnsNakaasiWage()) {
+                $total = $total->add($quantity);
             }
         }
 

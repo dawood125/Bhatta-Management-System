@@ -58,7 +58,7 @@ it('gives every number the testing guide tells the tester to expect', function (
     expect(brickStock()['awaiting'])->toBe('9,800')->and(stockOf(material('coal')))->toBe(['8.000', '241600.00']);
 
     recordNakaasi($owner, ['awal' => '8000', 'doom' => '1500', 'tooty' => '300'], ['worker_id' => (string) $javed->id]);
-    expect(workerBalance($javed))->toBe('2450.00')
+    expect(workerBalance($javed))->toBe('2375.00')
         ->and(brickStock()['saleable'])->toBe(['awal' => '8,000', 'doom' => '1,500', 'tooty' => '300']);
 
     // B6. A sale taken and partly paid at once, with carriage for the driver.
@@ -101,26 +101,26 @@ it('gives every number the testing guide tells the tester to expect', function (
     expect(workerBalance($naveed))->toBe('1200.00')->and(workerBalance($rashid))->toBe('9700.00');
 
     // B13. Everyone is paid what they are owed.
-    $settlement = settleWages($owner, $cash, [$rashid->id => '9700', $aslam->id => '2940', $javed->id => '2450', $naveed->id => '1200']);
-    expect($settlement->total_paid->toDecimal())->toBe('16290.00')
+    $settlement = settleWages($owner, $cash, [$rashid->id => '9700', $aslam->id => '2940', $javed->id => '2375', $naveed->id => '1200']);
+    expect($settlement->total_paid->toDecimal())->toBe('16215.00')
         ->and(array_map(fn ($worker) => workerBalance($worker), [$rashid, $aslam, $javed, $naveed]))->toBe(['0.00', '0.00', '0.00', '0.00']);
 
     // B14. Part of the coal bill paid.
     recordVoucher($owner, JournalType::Payment, $cash, [[$supplier, '100000']]);
     expect(partyBalance($supplier))->toBe('-200000.00')
-        ->and(balanceOf($cash))->toBe('444710.00');
+        ->and(balanceOf($cash))->toBe('444785.00');
 
     // Part D: the reports of the day.
     $today = now()->startOfDay();
     $pnl = app(FinancialStatements::class)->profitAndLoss($today, $today);
     $groups = collect($pnl['groups'])->mapWithKeys(fn (array $group) => [$group['key'] => $group['total']->toDecimal()])->all();
     expect($pnl['total_income']->toDecimal())->toBe('117000.00')
-        ->and($groups)->toBe(['materials' => '60400.00', 'labour' => '21290.00', 'expenses' => '5000.00'])
-        ->and($pnl['net']->toDecimal())->toBe('30310.00')
+        ->and($groups)->toBe(['materials' => '60400.00', 'labour' => '21215.00', 'expenses' => '5000.00'])
+        ->and($pnl['net']->toDecimal())->toBe('30385.00')
         ->and(app(FinancialStatements::class)->balanceSheet($today)['balanced'])->toBeTrue();
 
     $cost = app(CostPerThousand::class)->forPeriod($today, $today);
-    expect($cost['total_per_thousand']->toDecimal())->toBe('8845.92')
+    expect($cost['total_per_thousand']->toDecimal())->toBe('8838.27')
         ->and($cost['sales_per_thousand']->toDecimal())->toBe('14625.00')
-        ->and($cost['margin_per_thousand']->toDecimal())->toBe('5779.08');
+        ->and($cost['margin_per_thousand']->toDecimal())->toBe('5786.73');
 });

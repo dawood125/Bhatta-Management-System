@@ -23,11 +23,12 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property ProductKind $kind
  * @property int $unit_id
  * @property bool $is_saleable
+ * @property bool $pays_nakaasi_wage
  * @property bool $is_active
  * @property int $sort_order
  * @property-read Unit $unit
  */
-#[Fillable(['code', 'name', 'name_ur', 'kind', 'unit_id', 'is_saleable', 'is_active', 'sort_order'])]
+#[Fillable(['code', 'name', 'name_ur', 'kind', 'unit_id', 'is_saleable', 'pays_nakaasi_wage', 'is_active', 'sort_order'])]
 class Product extends Model implements Archivable
 {
     use BelongsToKiln, HasLocalizedName, LogsActivity;
@@ -37,6 +38,7 @@ class Product extends Model implements Archivable
         return [
             'kind' => ProductKind::class,
             'is_saleable' => 'boolean',
+            'pays_nakaasi_wage' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -50,6 +52,14 @@ class Product extends Model implements Archivable
         return $this->belongsTo(Unit::class);
     }
 
+    /** Whether bricks of this product earn piece-rate Nakaasi wages (per 1,000 bricks). */
+    public function earnsNakaasiWage(): bool
+    {
+        return $this->pays_nakaasi_wage
+            && $this->kind !== ProductKind::RawBrick
+            && $this->unit->code === Unit::BRICK;
+    }
+
     public function archiveBlocker(): ?string
     {
         return null;
@@ -58,7 +68,7 @@ class Product extends Model implements Archivable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'name_ur', 'kind', 'unit_id', 'is_saleable', 'is_active', 'sort_order'])
+            ->logOnly(['name', 'name_ur', 'kind', 'unit_id', 'is_saleable', 'pays_nakaasi_wage', 'is_active', 'sort_order'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }

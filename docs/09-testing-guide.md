@@ -193,7 +193,7 @@ Do all of this **today**, in this order, as the **owner** (or the munshi, except
 **Production → Nakaasi (unloaded).** Worker paid: **Nakaasi team Javed**.
 - **Awal 8,000**, **Doom 1,500**, **Tooty (broken) 300** (total 9,800). Save.
 
-✅ Ready for sale: **Awal 8,000, Doom 1,500, Tooty 300**. Fired, awaiting Nakaasi **0**. Javed earned **2,450** (9,800 ÷ 1,000 × 250).
+✅ Ready for sale: **Awal 8,000, Doom 1,500, Tooty 300**. Fired, awaiting Nakaasi **0**. Javed earned **2,375** (9,500 ÷ 1,000 × 250 — Tooty is not paid).
 
 ### B6. A sale taken and partly paid at once
 **Sales → New sale.**
@@ -257,19 +257,19 @@ Try to deliver more than was ordered: it must be refused.
 |---|---|---|---|
 | Pathai team Rashid | 14,700 | 5,000 | **9,700** |
 | Kamyaar Aslam | 2,940 | 0 | **2,940** |
-| Nakaasi team Javed | 2,450 | 0 | **2,450** |
+| Nakaasi team Javed | 2,375 | 0 | **2,375** |
 | Daily worker Naveed | 1,200 | 0 | **1,200** |
 
 **Save settlement**.
 
-✅ Total to pay **16,290**. All four balances **0**. **Print payslips** prints one payslip per worker. Try paying a worker more than he is owed: it must be refused ("Give an advance instead").
+✅ Total to pay **16,215**. All four balances **0**. **Print payslips** prints one payslip per worker. Try paying a worker more than he is owed: it must be refused ("Give an advance instead").
 
 ### B14. Pay part of the coal bill
 **Payments and receipts → New payment.** Paid from **Cash**, Party **Coal Supplier**, **100,000**. Save payment.
 
-✅ **Coal Supplier: we owe them 200,000**. **Cash and bank → Cash: Rs 444,710.**
+✅ **Coal Supplier: we owe them 200,000**. **Cash and bank → Cash: Rs 444,785.**
 
-Check the cash yourself: 500,000 − 2,000 + 50,000 + 30,000 − 7,000 − 5,000 − 5,000 − 16,290 − 100,000 = **444,710**.
+Check the cash yourself: 500,000 − 2,000 + 50,000 + 30,000 − 7,000 − 5,000 − 5,000 − 16,215 − 100,000 = **444,785**.
 
 ---
 
@@ -280,7 +280,7 @@ Everything below should match **exactly**.
 ### C1. Dashboard
 | Tile | Expected |
 |---|---|
-| Cash and bank | **Rs 444,710** |
+| Cash and bank | **Rs 444,785** |
 | Others owe us | **Rs 64,000** (Bilal 40,000 + Ali 24,000) |
 | We owe others | **Rs 200,000** (Coal Supplier) |
 | Wages due | **Rs 0** |
@@ -294,17 +294,17 @@ Hover over (or tab to) this month in the **Income and costs** chart: it shows th
 
 ### C2. Statements
 - **Parties → Ali Builders → Statement**: the opening balance 20,000, the sale 30,000, two carriage lines of 2,000, the receipt −30,000, and a running balance that ends at **24,000**. Press **PDF**.
-- **Cash and bank → Cash → Cash book**, press **Today**: opening 500,000, every movement of the day with a running balance, closing **444,710**.
+- **Cash and bank → Cash → Cash book**, press **Today**: opening 500,000, every movement of the day with a running balance, closing **444,785**.
 - **Labour → Workers → Pathai team Rashid**: earned 14,700, advance 5,000, payment 9,700, balance **0**.
 - **Materials → Coal → Stock card**: in 10 (302,000), out 2 (60,400), balance 8 (241,600).
 
 ### C3. Reports (Reports page, period = today)
 | Report | Expected |
 |---|---|
-| **Profit and loss** | Income **117,000**; Materials and fuel used **60,400**; Labour **21,290**; Running expenses **5,000**; **Profit 30,310** |
-| **Balance sheet** | Shows **"Balanced"**; Cash 444,710; Material stock 241,600; customers who owe us 64,000; suppliers we owe 200,000 |
+| **Profit and loss** | Income **117,000**; Materials and fuel used **60,400**; Labour **21,215**; Running expenses **5,000**; **Profit 30,385** |
+| **Balance sheet** | Shows **"Balanced"**; Cash 444,785; Material stock 241,600; customers who owe us 64,000; suppliers we owe 200,000 |
 | **Trial balance** | Total debits = total credits |
-| **Cost per 1,000 bricks** | Cost **8,845.92**; sold for **14,625.00**; margin **5,779.08** per 1,000 |
+| **Cost per 1,000 bricks** | Cost **8,838.27**; sold for **14,625.00**; margin **5,786.73** per 1,000 |
 | **Sales summary** | 2 sales; Awal 7,000 for 105,000; Doom 1,000 for 12,000; by customer Bilal and Ali |
 | **Production summary** | Made 10,000, accepted 9,800; loaded, fired and unloaded 9,800; Awal 8,000, Doom 1,500, Tooty 300 |
 | **Who owes us** | Bilal Traders 40,000; Ali Builders 24,000 (both "up to 30 days") |
@@ -502,7 +502,7 @@ After Part B (before Part D):
 
 | What | Expected |
 |---|---|
-| Cash | **444,710** |
+| Cash | **444,785** |
 | Ali Builders owes | **24,000** |
 | Bilal Traders owes | **40,000** |
 | We owe Coal Supplier | **200,000** |
@@ -511,8 +511,8 @@ After Part B (before Part D):
 | Coal in stock | **8 ton, value 241,600** (30,200 a ton) |
 | Ready for sale | **Awal 1,000, Doom 500, Tooty 300** |
 | Sales today | **117,000** (2 sales) |
-| Profit today | **30,310** (income 117,000 − materials 60,400 − labour 21,290 − expenses 5,000) |
-| Cost per 1,000 bricks | **8,845.92** (sold for 14,625.00, margin 5,779.08) |
+| Profit today | **30,385** (income 117,000 − materials 60,400 − labour 21,215 − expenses 5,000) |
+| Cost per 1,000 bricks | **8,838.27** (sold for 14,625.00, margin 5,786.73) |
 | Balance sheet | **Balanced** |
 
 If any of these differ, please report it with a screenshot: these numbers are checked automatically against the system, so a difference means something on the server or in the steps went differently.

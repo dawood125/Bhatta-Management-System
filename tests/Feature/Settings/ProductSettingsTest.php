@@ -177,3 +177,24 @@ it('refuses the save action itself for people without permission', function () {
 
     app(SaveProduct::class)->handle($viewer, null, productInput());
 })->throws(AuthorizationException::class);
+
+it('defaults Nakaasi pay to enabled for fired grades and disabled for Tooty, Rora and Kachi, and lets settings toggle it', function () {
+    $awal = Product::query()->where('code', 'awal')->sole();
+    $tooty = Product::query()->where('code', 'tooty')->sole();
+    $rora = Product::query()->where('code', 'rora')->sole();
+    $kachi = Product::query()->where('code', 'kachi')->sole();
+
+    expect($awal->pays_nakaasi_wage)->toBeTrue()
+        ->and($tooty->pays_nakaasi_wage)->toBeFalse()
+        ->and($rora->pays_nakaasi_wage)->toBeFalse()
+        ->and($kachi->pays_nakaasi_wage)->toBeFalse();
+
+    Livewire::test(ProductIndex::class)
+        ->call('edit', $tooty->id)
+        ->assertSet('form.pays_nakaasi_wage', false)
+        ->set('form.pays_nakaasi_wage', true)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($tooty->fresh()->pays_nakaasi_wage)->toBeTrue();
+});

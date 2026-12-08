@@ -10,6 +10,7 @@ use App\Actions\Labour\RecordWorkerMoney;
 use App\Actions\Labour\SaveLabourCategory;
 use App\Actions\Labour\SaveLabourRate;
 use App\Actions\Production\ReverseProductionEntry;
+use App\Actions\Settings\SaveProduct;
 use App\Actions\Settings\SetArchived;
 use App\Enums\AccountType;
 use App\Enums\JournalType;
@@ -87,7 +88,7 @@ describe('acceptance examples (plan M7, owner\'s rates)', function () {
             ->and(workerBalance($kamyaar))->toBe('4510.00');
     });
 
-    it('Nakaasi: 11,000 × 325 / 1,000 = 3,575 (paid on the bricks unloaded, all grades)', function () {
+    it('Nakaasi: 10,700 paid × 325 / 1,000 = 3,477.50 (excludes broken Tooty bricks and trolley by-products)', function () {
         $nakaasi = makeWorker($this->owner, 'Nakaasi team', 'nakaasi');
         setLabourRate($this->owner, 'nakaasi', '325');
         recordPathai($this->owner, '11000');
@@ -96,8 +97,48 @@ describe('acceptance examples (plan M7, owner\'s rates)', function () {
 
         $entry = recordNakaasi($this->owner, ['awal' => '8000', 'doom' => '2000', 'khingar' => '700', 'tooty' => '300', 'rora' => '2.5'], ['worker_id' => (string) $nakaasi->id]);
 
-        expect($entry->workEntry->amount->toDecimal())->toBe('3575.00')
-            ->and($entry->workEntry->quantity->format(0))->toBe('11,000');
+        expect($entry->quantity->format(0))->toBe('11,000')
+            ->and($entry->workEntry->amount->toDecimal())->toBe('3477.50')
+            ->and($entry->workEntry->quantity->format(0))->toBe('10,700');
+    });
+
+    it('Nakaasi unloading only Tooty (broken) updates stock without creating wages', function () {
+        $nakaasi = makeWorker($this->owner, 'Nakaasi team', 'nakaasi');
+        setLabourRate($this->owner, 'nakaasi', '325');
+        recordPathai($this->owner, '500');
+        recordLoading($this->owner, '500');
+        recordFiring($this->owner, '500');
+
+        $entry = recordNakaasi($this->owner, ['tooty' => '500'], ['worker_id' => (string) $nakaasi->id]);
+
+        expect($entry->quantity->format(0))->toBe('500')
+            ->and($entry->workEntry)->toBeNull()
+            ->and(workerBalance($nakaasi))->toBe('0.00')
+            ->and(brickStock())->toBe(['raw' => '0', 'in_firing' => '0', 'awaiting' => '0', 'saleable' => ['tooty' => '500']]);
+    });
+
+    it('uses the product "Paid in Nakaasi" setting when computing Nakaasi wages', function () {
+        $nakaasi = makeWorker($this->owner, 'Nakaasi team', 'nakaasi');
+        setLabourRate($this->owner, 'nakaasi', '250');
+        recordPathai($this->owner, '2000');
+        recordLoading($this->owner, '2000');
+        recordFiring($this->owner, '2000');
+
+        $khingar = product('khingar');
+        app(SaveProduct::class)->handle($this->owner, $khingar, [
+            'name' => $khingar->name,
+            'name_ur' => $khingar->name_ur,
+            'kind' => $khingar->kind->value,
+            'unit_id' => (string) $khingar->unit_id,
+            'is_saleable' => $khingar->is_saleable,
+            'pays_nakaasi_wage' => false,
+            'sort_order' => (string) $khingar->sort_order,
+        ]);
+
+        $entry = recordNakaasi($this->owner, ['awal' => '1500', 'khingar' => '500'], ['worker_id' => (string) $nakaasi->id]);
+
+        expect($entry->workEntry->quantity->format(0))->toBe('1,500')
+            ->and($entry->workEntry->amount->toDecimal())->toBe('375.00');
     });
 
     it('Mistri contract of 250,000 appears once in labour cost, never twice', function () {

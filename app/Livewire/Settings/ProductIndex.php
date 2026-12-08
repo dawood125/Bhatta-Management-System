@@ -49,6 +49,7 @@ class ProductIndex extends MasterDataIndex
             'kind' => ProductKind::FiredGrade->value,
             'unit_id' => (string) Unit::query()->where('code', Unit::BRICK)->value('id'),
             'is_saleable' => true,
+            'pays_nakaasi_wage' => true,
             'sort_order' => (string) (((int) Product::query()->max('sort_order')) + 10),
         ];
     }
@@ -61,8 +62,28 @@ class ProductIndex extends MasterDataIndex
             'kind' => $record->kind->value,
             'unit_id' => (string) $record->unit_id,
             'is_saleable' => $record->is_saleable,
+            'pays_nakaasi_wage' => $record->pays_nakaasi_wage,
             'sort_order' => (string) $record->sort_order,
         ];
+    }
+
+    public function updatedFormKind(string $value): void
+    {
+        $this->form['pays_nakaasi_wage'] = $value === ProductKind::FiredGrade->value;
+    }
+
+    public function showsNakaasiWageOption(): bool
+    {
+        if (($this->form['kind'] ?? '') === ProductKind::RawBrick->value) {
+            return false;
+        }
+
+        $unitId = (string) ($this->form['unit_id'] ?? '');
+        if (! ctype_digit($unitId)) {
+            return false;
+        }
+
+        return Unit::query()->whereKey((int) $unitId)->value('code') === Unit::BRICK;
     }
 
     protected function persist(User $actor, ?Model $record): Model

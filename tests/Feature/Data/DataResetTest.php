@@ -5,12 +5,16 @@ use App\Actions\Labour\SaveWorker;
 use App\Backups\BackupRunner;
 use App\Data\DataReset;
 use App\Enums\PartyRole;
+use App\Enums\RentBasis;
 use App\Enums\Role;
 use App\Livewire\Data\DataIndex;
 use App\Materials\MaterialStock;
 use App\Models\BackupRun;
 use App\Models\JournalEntry;
 use App\Models\Kiln;
+use App\Models\Machine;
+use App\Models\MachineCost;
+use App\Models\MachineWork;
 use App\Models\Material;
 use App\Models\Party;
 use App\Models\ProductionEntry;
@@ -45,6 +49,9 @@ beforeEach(function () {
     makeSaleableStock($this->owner, ['awal' => '1000']);
     recordSale($this->owner, $this->customer, ['awal' => ['500', '20']]);
     giveAdvance($this->owner, $this->worker, $this->cash, '1000');
+    $machine = makeMachine($this->owner, 'Front blade', RentBasis::PerHour, '2500', makeWorker($this->owner, 'Blade driver', 'driver_monthly'));
+    recordMachineWork($this->owner, $machine, '2');
+    recordMachineCost($this->owner, $machine, MachineCost::OIL, '500', ['account_id' => (string) $this->cash->id]);
 });
 
 function resetWith(User $owner, string $mode, string $password = 'password1', string $phrase = DataReset::PHRASE): array
@@ -64,11 +71,14 @@ describe('clear all entries', function () {
             ->and(ProductionEntry::query()->count())->toBe(0)
             ->and(DB::table('material_movements')->where('kiln_id', $this->kiln->id)->count())->toBe(0)
             ->and(DB::table('work_entries')->where('kiln_id', $this->kiln->id)->count())->toBe(0)
+            ->and(MachineWork::query()->count())->toBe(0)
+            ->and(MachineCost::query()->count())->toBe(0)
+            ->and(Machine::query()->count())->toBe(1)
             // Lists stay, with zero balances.
             ->and(Party::query()->count())->toBe(2)
             ->and(partyBalance($this->customer->fresh()))->toBe('0.00')
             ->and($this->customer->fresh()->opening_entry_id)->toBeNull()
-            ->and(Worker::query()->count())->toBe(1)
+            ->and(Worker::query()->count())->toBe(2)
             ->and(workerBalance($this->worker->fresh()))->toBe('0.00')
             ->and(TreasuryAccount::query()->count())->toBe(1)
             ->and(balanceOf($this->cash->fresh()))->toBe('0.00')

@@ -221,6 +221,30 @@ class LedgerVerifier
             $problems[] = "Entry {$number}: a wages entry without its work entry.";
         }
 
+        // Machine work credits the driver its amount, a machine cost debits him; every such entry has its record.
+        foreach (['machine_works' => ['machine_work', 'credit'], 'machine_costs' => ['machine_cost', 'debit']] as $table => [$type, $side]) {
+            $records = DB::table("{$table} as x")
+                ->join('journal_entries as e', 'e.id', '=', 'x.journal_entry_id')
+                ->join('machines as m', 'm.id', '=', 'x.machine_id')
+                ->select('x.id', 'x.kiln_id', 'e.number', 'e.type', 'e.total', 'x.amount', 'e.kiln_id as entry_kiln', 'm.kiln_id as machine_kiln')
+                ->selectRaw("(SELECT COALESCE(SUM(l.{$side}), 0) FROM journal_lines l WHERE l.journal_entry_id = x.journal_entry_id AND l.worker_id = x.worker_id) AS moved")
+                ->get();
+            foreach ($records as $r) {
+                if ($r->type !== $type || (int) $r->total !== (int) $r->amount || (int) $r->moved !== (int) $r->amount
+                    || (int) $r->entry_kiln !== (int) $r->kiln_id || (int) $r->machine_kiln !== (int) $r->kiln_id) {
+                    $problems[] = "Machine entry {$r->number}: does not match its journal entry.";
+                }
+            }
+
+            $withoutRecord = DB::table('journal_entries as e')
+                ->where('e.type', $type)
+                ->whereNotExists(fn ($q) => $q->from("{$table} as x")->whereColumn('x.journal_entry_id', 'e.id'))
+                ->pluck('e.number');
+            foreach ($withoutRecord as $number) {
+                $problems[] = "Entry {$number}: a machine entry without its record.";
+            }
+        }
+
         // 18. Settlements add up: lines paid = total paid = the payment entry; payable − paid = remaining.
         $settlements = DB::table('settlements as s')
             ->leftJoin('journal_entries as e', 'e.id', '=', 's.journal_entry_id')

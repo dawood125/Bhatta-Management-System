@@ -191,7 +191,7 @@
                         @if ($this->wages && $this->wages['per_day'])
                             <span class="text-stone-700">{{ __('Rate') }} <x-ui.money :amount="$this->wages['rate']" class="font-medium" /> {{ __('per day') }}</span>
                             @if ($this->wages['paid_already'])
-                                · <span class="text-stone-700">{{ __('Already paid for this day. No more wages are added.') }}</span>
+                                · <span class="text-stone-700">{{ __('Already paid for this day (daily wage or machine rent). No more wages are added.') }}</span>
                             @else
                                 · <span class="font-semibold text-stone-900">{{ __('Wages') }} <x-ui.money :amount="$this->wages['amount']" /> {{ __('(1 day)') }}</span>
                             @endif

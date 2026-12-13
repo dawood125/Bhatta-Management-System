@@ -185,7 +185,7 @@ class FinancialStatements
 
         return match (true) {
             ($code >= 5501 && $code <= 5899) || $account->system_key === LedgerAccount::MATERIAL_SHORTAGES => self::GROUP_MATERIALS,
-            $code >= 6001 && $code <= 6499 => self::GROUP_LABOUR,
+            ($code >= 6001 && $code <= 6499) || $account->system_key === LedgerAccount::MACHINE_RENT => self::GROUP_LABOUR,
             $code >= 5001 && $code <= 5499 => self::GROUP_EXPENSES,
             default => self::GROUP_OTHER,
         };

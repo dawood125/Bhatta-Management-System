@@ -477,6 +477,15 @@ Do this part **after** Parts A–J, because it changes how Pathai works from the
 
 **K8. Driver settlement.** Sales → Driver settlement: add a trolley with its driver. Record two trips with carriage **3,000** each, then *Add diesel or maintenance*: diesel **1,500**, maintenance **500**. Expect that driver's month to show carriage **6,000**, diesel **1,500**, maintenance **500**, and **4,000** more owed than before. **Pay** opens a voucher for the balance; after saving, the balance is **0**. Then add a maintenance cost larger than what the driver is owed: the balance shows *Driver owes the kiln* and carries to the next month.
 
+**K9. Machines and their drivers.** (On a test kiln with enough money in **Cash**.)
+1. Labour → Categories and rates: **Driver (monthly)** 30,000 per month, **Driver (daily)** 1,200 per day.
+2. Labour → Workers: add **Driver A** (monthly) and **Driver B** (daily).
+3. Labour → Machines → Add machine: **Front blade**, 2,500 **per hour**, Driver A. **Bucket trolley**, 7,000 **per day**, Driver B.
+4. Record machine work: Front blade, **4** hours. Expect rent **10,000**.
+5. Add oil or maintenance: Front blade, oil **3,000** and maintenance **500** from Cash. Expect **6,500** left for Driver A.
+6. Record machine work: Bucket trolley, **1** day. Then try Labour → Work and wages → **1** day for Driver B on the same date. Expect it to be **refused**: a machine day earns only the machine money.
+7. Labour → Settlements → New settlement: Driver A shows earned 10,000, deductions 3,500, payable **6,500**. The payslip lists machine rent, oil and maintenance.
+
 ---
 
 ## Reporting problems

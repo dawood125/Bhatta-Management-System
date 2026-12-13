@@ -16,7 +16,8 @@ use App\Models\Material;
  * Code ranges: 1xxx assets (1001-1099 cash/bank, 1100 receivables, 1200 material stock),
  * 2xxx liabilities (2001-2099 credit cards, 2100 payables, 2200 wages payable), 3xxx equity,
  * 4100 brick sales, 4900 deductions from workers, 5001-5499 expense categories, 5501-5899
- * materials used, 5900 material shortages, 5910 bad debts, 6001-6499 labour categories.
+ * materials used, 5900 material shortages, 5910 bad debts, 6001-6499 labour categories,
+ * 6500 machine rent (earned by the machines' drivers).
  */
 class ChartOfAccounts
 {
@@ -33,6 +34,7 @@ class ChartOfAccounts
         ['key' => LedgerAccount::WORKER_DEDUCTIONS, 'code' => '4900', 'name' => 'Deductions from workers', 'name_ur' => 'مزدوروں سے کٹوتی', 'type' => AccountType::Income],
         ['key' => LedgerAccount::MATERIAL_SHORTAGES, 'code' => '5900', 'name' => 'Material shortages', 'name_ur' => 'میٹریل کی کمی', 'type' => AccountType::Expense],
         ['key' => LedgerAccount::BAD_DEBTS, 'code' => '5910', 'name' => 'Bad debts written off', 'name_ur' => 'ناقابلِ وصول رقم', 'type' => AccountType::Expense],
+        ['key' => LedgerAccount::MACHINE_RENT, 'code' => '6500', 'name' => 'Machine rent', 'name_ur' => 'مشین کا کرایہ', 'type' => AccountType::Expense],
     ];
 
     /** Must run inside the kiln context. Never changes existing rows. */

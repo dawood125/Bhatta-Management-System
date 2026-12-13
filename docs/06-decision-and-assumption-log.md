@@ -119,6 +119,9 @@
 | D-113 | 2026-11-25 | Export to Excel (.xlsx, not CSV, so Urdu names open correctly): seven lists, each by whoever can see it, and "Download all data" (one sheet per list) with the data permission. Library: openspout/openspout | Client | Final |
 | D-114 | 2026-11-25 | The owner can restore a backup from the Backups page (server or Google Drive copies only, never an uploaded file): password + typing RESTORE, safety backup first, maintenance mode, migrate, ledger check; same steps as kiln:restore-backup | Client | Final |
 | D-115 | 2026-12-08 | Tooty (broken) bricks unloaded at Nakaasi move into saleable stock as before, but do not earn per-1,000 Nakaasi wages (`products.pays_nakaasi_wage`: default `true` for fired grades, `false` for by-products and raw bricks; editable in Kiln settings → Products and grades). Amends D-070 | Client | Final |
+| D-116 | 2026-12-13 | The kiln's own machines (front blade per hour, bucket trolley and 240 per day) are used inside the kiln only. The driver is a worker, not a party: machine rent is credited to his wages account (MW-…) as the labour cost "Machine rent", and oil and maintenance the kiln paid are debited to it (MC-…), never counted again as an expense. Separate from the trolleys of D-104, whose drivers earn carriage from customers | Client; accounts by Agent | Final |
+| D-117 | 2026-12-13 | On a machine day a monthly driver keeps his full salary and also earns the machine money; a driver paid by the day earns only the machine money, so a daily wage and machine work on the same date are refused | Client | Final |
+| D-118 | 2026-12-13 | Pay is set per category, so there are two driver categories, "Driver (monthly)" and "Driver (daily)". A machine has at most 24 hours or 1 day on one date. Costs above the rent stay on the driver's account as owed by him, like D-104 | Agent | Final unless the client objects |
 
 ## Assumptions (to be confirmed)
 

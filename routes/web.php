@@ -18,6 +18,7 @@ use App\Livewire\Data\DataIndex;
 use App\Livewire\Dev\ComponentGallery;
 use App\Livewire\Expenses\ExpenseIndex;
 use App\Livewire\Labour\AttendanceSheet;
+use App\Livewire\Labour\Machines;
 use App\Livewire\Labour\RateIndex;
 use App\Livewire\Labour\SettlementForm;
 use App\Livewire\Labour\SettlementIndex;
@@ -117,6 +118,7 @@ Route::middleware(['auth', 'auth.session', 'kiln'])->group(function () {
         Route::livewire('/', WorkerIndex::class)->name('index');
         Route::livewire('/workers/{worker}', WorkerAccount::class)->whereNumber('worker')->name('workers.show');
         Route::livewire('/work', WorkIndex::class)->name('work');
+        Route::livewire('/machines', Machines::class)->name('machines');
         Route::livewire('/attendance', AttendanceSheet::class)->name('attendance');
         Route::livewire('/settlements', SettlementIndex::class)->name('settlements');
         Route::livewire('/settlements/new', SettlementForm::class)->name('settlements.create');

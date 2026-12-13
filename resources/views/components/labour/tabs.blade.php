@@ -6,6 +6,7 @@
         @foreach ([
             'workers' => ['labour.index', __('Workers')],
             'work' => ['labour.work', __('Work and wages')],
+            'machines' => ['labour.machines', __('Machines')],
             'attendance' => ['labour.attendance', __('Attendance and salaries')],
             'settlements' => ['labour.settlements', __('Settlements')],
             'rates' => ['labour.rates', __('Categories and rates')],

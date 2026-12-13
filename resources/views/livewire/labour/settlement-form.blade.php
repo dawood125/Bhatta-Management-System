@@ -67,9 +67,17 @@
                             @endif
                         </x-ui.td>
                         <x-ui.td align="end"><x-ui.money :amount="$row['summary']['brought_forward']" :currency="false" muted /></x-ui.td>
-                        <x-ui.td align="end"><x-ui.money :amount="$row['summary']['earned']" :currency="false" muted /></x-ui.td>
+                        <x-ui.td align="end"><x-ui.money :amount="$row['summary']['earned']" :currency="false" muted />
+                            @unless ($row['summary']['machine_rent']->isZero())
+                                <p class="text-xs text-stone-500">{{ __('Machine rent') }}: <x-ui.money :amount="$row['summary']['machine_rent']" :currency="false" /></p>
+                            @endunless
+                        </x-ui.td>
                         <x-ui.td align="end"><x-ui.money :amount="$row['summary']['advances']" :currency="false" muted /></x-ui.td>
-                        <x-ui.td align="end"><x-ui.money :amount="$row['summary']['deductions']" :currency="false" muted /></x-ui.td>
+                        <x-ui.td align="end"><x-ui.money :amount="$row['summary']['deductions']" :currency="false" muted />
+                            @unless ($row['summary']['machine_costs']->isZero())
+                                <p class="text-xs text-stone-500">{{ __('Oil and maintenance') }}: <x-ui.money :amount="$row['summary']['machine_costs']" :currency="false" /></p>
+                            @endunless
+                        </x-ui.td>
                         <x-ui.td align="end"><x-worker-balance :amount="$row['summary']['payable']" /></x-ui.td>
                         <x-ui.td align="end">
                             @if ($row['advance']->isPositive())

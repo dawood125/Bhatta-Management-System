@@ -114,6 +114,8 @@
             @forelse ($statement['rows'] as $row)
                 @php($entry = $row['line']->entry)
                 @php($work = $this->workEntries[$entry->id] ?? null)
+                @php($machineWork = $this->machineEntries['work'][$entry->id] ?? null)
+                @php($machineCost = $this->machineEntries['costs'][$entry->id] ?? null)
                 <tr wire:key="wline-{{ $row['line']->id }}" @class(['align-top', 'bg-red-50/40' => $entry->isReversed() || $entry->type === \App\Enums\JournalType::Reversal])>
                     <x-ui.td class="whitespace-nowrap"><span class="tabular" dir="ltr">{{ $entry->entry_date->format('d-m-Y') }}</span></x-ui.td>
                     <x-ui.td class="whitespace-nowrap"><span class="tabular text-stone-600" dir="ltr">{{ $entry->number }}</span></x-ui.td>
@@ -139,6 +141,16 @@
                             </p>
                             @if (filled($work->description))
                                 <p class="mt-0.5 text-xs text-stone-500"><bdi>{{ $work->description }}</bdi></p>
+                            @endif
+                        @elseif ($machineWork)
+                            <p class="mt-1 text-stone-700">{{ $machineWork->machine->displayName() }} · <bdi>{{ $machineWork->quantity->format() }}</bdi> {{ mb_strtolower($machineWork->rent_basis->quantityLabel()) }} × <x-ui.money :amount="$machineWork->rate" /> {{ $machineWork->rent_basis->rateUnit() }}</p>
+                            @if (filled($machineWork->description))
+                                <p class="mt-0.5 text-xs text-stone-500"><bdi>{{ $machineWork->description }}</bdi></p>
+                            @endif
+                        @elseif ($machineCost)
+                            <p class="mt-1 text-stone-700">{{ $machineCost->machine->displayName() }} · {{ \App\Models\MachineCost::kinds()[$machineCost->kind] }}</p>
+                            @if (filled($machineCost->description))
+                                <p class="mt-0.5 text-xs text-stone-500"><bdi>{{ $machineCost->description }}</bdi></p>
                             @endif
                         @else
                             @if (filled($row['line']->memo))

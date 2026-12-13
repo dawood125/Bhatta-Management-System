@@ -6,6 +6,7 @@ use App\Accounting\ChartOfAccounts;
 use App\Accounting\JournalPoster;
 use App\Accounting\LedgerIntegrityException;
 use App\Accounting\PendingLine;
+use App\Actions\Machines\RecordMachineWork;
 use App\Actions\Settings\Concerns\ValidatesSettings;
 use App\Enums\JournalType;
 use App\Enums\LabourActivity;
@@ -34,7 +35,8 @@ use InvalidArgumentException;
  * Wages a worker earned (entry WG-…): debit the category's wages account, credit the worker.
  *
  * - Piece rate: bricks × the rate per 1,000 of that day.
- * - Daily wage: days (halves allowed) × the day rate.
+ * - Daily wage: days (halves allowed) × the day rate. Not on a date he drove one of the kiln's
+ *   machines: that day he earns only the machine's money (client, 2026-12-13).
  * - Contract (lump sum): the agreed amount, entered once, so it is never counted twice.
  * Salaries are posted per month from attendance (PostSalaries), not here.
  */
@@ -89,7 +91,15 @@ class RecordWorkEntry
 
         $quantity = $this->quantity($data['quantity'] ?? '', $basis);
 
-        return DB::transaction(function () use ($actor, $worker, $date, $quantity, $data, $idempotencyKey): WorkEntry {
+        return DB::transaction(function () use ($actor, $worker, $date, $basis, $quantity, $data, $idempotencyKey): WorkEntry {
+            if ($basis === PayBasis::PerDay) {
+                // Held until saved, so machine work cannot be entered for the same day meanwhile.
+                Worker::query()->whereKey($worker->id)->lockForUpdate()->first();
+                if (RecordMachineWork::workedOn($worker, $date)) {
+                    throw ValidationException::withMessages(['work_date' => __(':worker drove a machine on this date. A machine day earns only the machine money, not a daily wage.', ['worker' => $worker->displayName()])]);
+                }
+            }
+
             $rate = $this->rateOrFail($worker, $date, 'worker_id');
 
             return $this->post($actor, $worker, $date, $quantity, $rate, $this->amount($rate->rate, $quantity, $worker->category->basis), $data['description'], $idempotencyKey);
@@ -118,8 +128,8 @@ class RecordWorkEntry
     /**
      * The machine operator's day wage for a machine Pathai entry: one day at his day rate, once
      * per day. Nothing is posted when he already has wages for that date (an earlier machine
-     * entry, or a day entered in Work and wages), so a second entry on the same day never pays
-     * the day twice. Must run inside the production entry's transaction.
+     * entry, or a day entered in Work and wages) or drove one of the kiln's machines for its rent,
+     * so a second entry on the same day never pays the day twice. Must run inside the production entry's transaction.
      */
     public function dayForMachine(User $actor, ProductionEntry $entry, Worker $operator): ?WorkEntry
     {
@@ -141,14 +151,14 @@ class RecordWorkEntry
         return $this->post($actor, $operator, $entry->entry_date, $days, $rate, $this->amount($rate->rate, $days, PayBasis::PerDay), null, substr($entry->idempotency_key, 0, 58).':wages', $entry);
     }
 
-    /** Whether the worker already has wages (not reversed) for this date. */
+    /** Whether the worker already has wages or machine rent (not reversed) for this date. */
     public static function paidForDay(Worker $worker, CarbonInterface $date): bool
     {
         return WorkEntry::query()
             ->where('worker_id', $worker->id)
             ->whereDate('work_date', $date->format('Y-m-d'))
             ->whereHas('entry', fn ($q) => $q->where('status', JournalEntry::STATUS_POSTED))
-            ->exists();
+            ->exists() || RecordMachineWork::workedOn($worker, $date);
     }
 
     /**

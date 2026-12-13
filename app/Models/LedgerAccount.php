@@ -51,6 +51,8 @@ class LedgerAccount extends Model
 
     public const BAD_DEBTS = 'bad_debts';
 
+    public const MACHINE_RENT = 'machine_rent';
+
     /** Lines on this account must name a worker (each worker's wages account). */
     public function requiresWorker(): bool
     {

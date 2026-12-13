@@ -58,9 +58,17 @@
                         <p class="text-xs text-stone-500">{{ $line->worker->category->displayName() }}</p>
                     </x-ui.td>
                     <x-ui.td align="end"><x-ui.money :amount="$line->brought_forward" :currency="false" muted /></x-ui.td>
-                    <x-ui.td align="end"><x-ui.money :amount="$line->earned" :currency="false" muted /></x-ui.td>
+                    <x-ui.td align="end"><x-ui.money :amount="$line->earned" :currency="false" muted />
+                        @unless ($line->machine_rent->isZero())
+                            <p class="text-xs text-stone-500">{{ __('Machine rent') }}: <x-ui.money :amount="$line->machine_rent" :currency="false" /></p>
+                        @endunless
+                    </x-ui.td>
                     <x-ui.td align="end"><x-ui.money :amount="$line->advances" :currency="false" muted /></x-ui.td>
-                    <x-ui.td align="end"><x-ui.money :amount="$line->deductions" :currency="false" muted /></x-ui.td>
+                    <x-ui.td align="end"><x-ui.money :amount="$line->deductions" :currency="false" muted />
+                        @unless ($line->machine_costs->isZero())
+                            <p class="text-xs text-stone-500">{{ __('Oil and maintenance') }}: <x-ui.money :amount="$line->machine_costs" :currency="false" /></p>
+                        @endunless
+                    </x-ui.td>
                     <x-ui.td align="end"><x-ui.money :amount="$line->payable" :currency="false" /></x-ui.td>
                     <x-ui.td align="end">
                         <x-ui.money :amount="$line->paid" :currency="false" class="font-semibold" />
@@ -93,7 +101,15 @@
                 <p class="mb-2 text-base font-semibold text-stone-900">{{ $line->worker->displayName() }} <span class="text-sm font-normal text-stone-600">· {{ $line->worker->category->displayName() }}</span></p>
                 <table class="w-full">
                     <tbody>
-                        @foreach ([
+                        @php($drove = ! $line->machine_rent->isZero() || ! $line->machine_costs->isZero())
+                        @foreach ($drove ? [
+                            [__('Brought forward'), $line->brought_forward],
+                            [__('Wages in the period'), $line->earned->subtract($line->machine_rent)],
+                            [__('Machine rent'), $line->machine_rent],
+                            [__('Oil and maintenance'), $line->machine_costs->negate()],
+                            [__('Advances'), $line->advances->negate()],
+                            [__('Deductions'), $line->deductions->subtract($line->machine_costs)->negate()],
+                        ] : [
                             [__('Brought forward'), $line->brought_forward],
                             [__('Earned in the period'), $line->earned],
                             [__('Advances'), $line->advances->negate()],

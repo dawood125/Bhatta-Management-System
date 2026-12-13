@@ -28,7 +28,7 @@ use Livewire\Component;
  * A worker who owes an advance gets "Take back from advance" (all, half, none or an amount):
  * what is not taken back stays as advance and can be paid to him now.
  *
- * @property-read list<array{worker: Worker, summary: array{brought_forward: Money, earned: Money, advances: Money, deductions: Money, payments: Money, payable: Money}, owed_now: Money, wages: Money, advance: Money}>|null $rows Livewire computed property
+ * @property-read list<array{worker: Worker, summary: array{brought_forward: Money, earned: Money, machine_rent: Money, advances: Money, deductions: Money, machine_costs: Money, payments: Money, payable: Money}, owed_now: Money, wages: Money, advance: Money}>|null $rows Livewire computed property
  * @property-read array<int, string> $categoryOptions Livewire computed property
  * @property-read array<int, string> $accountOptions Livewire computed property
  * @property-read Money|null $accountBalance Livewire computed property
@@ -124,7 +124,7 @@ class SettlementForm extends Component
      * Active workers (of the chosen category) with their figures for the period. Null while the
      * dates are invalid.
      *
-     * @return list<array{worker: Worker, summary: array{brought_forward: Money, earned: Money, advances: Money, deductions: Money, payments: Money, payable: Money}, owed_now: Money, wages: Money, advance: Money}>|null
+     * @return list<array{worker: Worker, summary: array{brought_forward: Money, earned: Money, machine_rent: Money, advances: Money, deductions: Money, machine_costs: Money, payments: Money, payable: Money}, owed_now: Money, wages: Money, advance: Money}>|null
      */
     #[Computed]
     public function rows(): ?array

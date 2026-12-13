@@ -6,6 +6,7 @@ use App\Enums\LabourActivity;
 use App\Enums\PartyRole;
 use App\Enums\PayBasis;
 use App\Enums\ProductKind;
+use App\Enums\RentBasis;
 use App\Enums\Role;
 use App\Enums\TreasuryKind;
 use App\Models\Activity;
@@ -14,6 +15,7 @@ use App\Models\ExpenseCategory;
 use App\Models\ExpenseSubCategory;
 use App\Models\Kiln;
 use App\Models\LabourCategory;
+use App\Models\Machine;
 use App\Models\Party;
 use App\Models\Product;
 use App\Models\ProductionStage;
@@ -77,6 +79,7 @@ class ActivityPresenter
             $subject instanceof TreasuryAccount => __('Account'),
             $subject instanceof LabourCategory => __('Labour category'),
             $subject instanceof Worker => __('Worker'),
+            $subject instanceof Machine => __('Machine'),
             default => null,
         };
 
@@ -148,6 +151,8 @@ class ActivityPresenter
             'labour_category_id' => __('Labour category'),
             'joined_on' => __('Joined on'),
             'rate' => __('Rate'),
+            'rent_basis' => __('Rent counted'),
+            'worker_id' => __('Driver'),
             'effective_from' => __('From date'),
             default => $field,
         };
@@ -170,6 +175,8 @@ class ActivityPresenter
             'basis' => PayBasis::tryFrom((string) $value)?->label() ?? (string) $value,
             'activity' => LabourActivity::tryFrom((string) $value)?->label() ?? (string) $value,
             'labour_category_id' => LabourCategory::query()->find((int) $value)?->displayName() ?? '#'.$value,
+            'rent_basis' => RentBasis::tryFrom((string) $value)?->label() ?? (string) $value,
+            'worker_id' => Worker::query()->find((int) $value)?->displayName() ?? '#'.$value,
             'locale' => $value === 'ur' ? 'اردو' : 'English',
             'logo_path' => __('Logo'),
             default => is_scalar($value) ? (string) $value : (string) json_encode($value, JSON_UNESCAPED_UNICODE),

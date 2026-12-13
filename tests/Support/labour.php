@@ -7,9 +7,16 @@ use App\Actions\Labour\RecordWorkEntry;
 use App\Actions\Labour\RecordWorkerMoney;
 use App\Actions\Labour\SaveLabourRate;
 use App\Actions\Labour\SaveWorker;
+use App\Actions\Machines\RecordMachineCost;
+use App\Actions\Machines\RecordMachineWork;
+use App\Actions\Machines\SaveMachine;
+use App\Enums\RentBasis;
 use App\Models\JournalEntry;
 use App\Models\LabourCategory;
 use App\Models\LabourRate;
+use App\Models\Machine;
+use App\Models\MachineCost;
+use App\Models\MachineWork;
 use App\Models\Settlement;
 use App\Models\TreasuryAccount;
 use App\Models\User;
@@ -118,4 +125,40 @@ function postSalaries(User $actor, string $month, array $workerIds = []): array
 function workerBalance(Worker $worker): string
 {
     return $worker->balance()->toDecimal();
+}
+
+/** One of the kiln's machines with its rent and driver. */
+function makeMachine(User $actor, string $name, RentBasis $basis, string $rate, Worker $driver): Machine
+{
+    return app(SaveMachine::class)->handle($actor, null, [
+        'name' => $name, 'name_ur' => '', 'rent_basis' => $basis->value, 'rate' => $rate, 'worker_id' => (string) $driver->id, 'is_active' => true,
+    ]);
+}
+
+/** Hours or days of a machine, for its own driver unless another is given. */
+function recordMachineWork(User $actor, Machine $machine, string $quantity, ?string $date = null, ?Worker $driver = null, ?string $key = null): MachineWork
+{
+    return app(RecordMachineWork::class)->handle($actor, [
+        'machine_id' => (string) $machine->id,
+        'worker_id' => (string) ($driver->id ?? $machine->worker_id),
+        'work_date' => $date ?? now()->format('Y-m-d'),
+        'quantity' => $quantity,
+        'description' => '',
+    ], $key ?? (string) Str::uuid());
+}
+
+/** Oil, maintenance or another cost the kiln paid for a machine. */
+function recordMachineCost(User $actor, Machine $machine, string $kind, string $amount, array $extra = [], ?string $key = null): MachineCost
+{
+    return app(RecordMachineCost::class)->handle($actor, $extra + [
+        'machine_id' => (string) $machine->id,
+        'worker_id' => (string) $machine->worker_id,
+        'cost_date' => now()->format('Y-m-d'),
+        'kind' => $kind,
+        'amount' => $amount,
+        'paid_from' => RecordMachineCost::FROM_ACCOUNT,
+        'account_id' => '',
+        'supplier_id' => '',
+        'description' => '',
+    ], $key ?? (string) Str::uuid());
 }

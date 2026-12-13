@@ -33,8 +33,9 @@ Do the steps in this order. Each later step needs the earlier ones.
   - advance taken and not yet paid back → *Worker owes the kiln (advance)*
   - nothing either way → 0
 
-## 5. Trolleys
+## 5. Trolleys and machines
 - **Sales → Driver settlement → Add trolley**: add each kiln trolley with its driver.
+- **Labour → Machines → Add machine**: add each machine used inside the kiln (front blade, bucket trolley, 240) with its rent and driver. Add the driver as a worker first, in **Driver (monthly)** or **Driver (daily)**.
 
 ## 6. Material stock
 - **Materials → Opening stock / shortage**, choose *Opening stock*, for soil, Kassu, coal and every other material at the kiln: quantity and what it cost.

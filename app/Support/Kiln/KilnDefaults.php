@@ -90,6 +90,8 @@ class KilnDefaults
         ['code' => 'mistri', 'name' => 'Mistri (firing team)', 'name_ur' => 'مستری (جلائی ٹیم)', 'basis' => PayBasis::LumpSum, 'activity' => null],
         ['code' => 'daily', 'name' => 'Daily labour', 'name_ur' => 'دیہاڑی دار', 'basis' => PayBasis::PerDay, 'activity' => null],
         ['code' => 'machine_operator', 'name' => 'Machine operator', 'name_ur' => 'مشین آپریٹر', 'basis' => PayBasis::PerDay, 'activity' => null],
+        ['code' => 'driver_monthly', 'name' => 'Driver (monthly)', 'name_ur' => 'ڈرائیور (ماہانہ)', 'basis' => PayBasis::PerMonth, 'activity' => null],
+        ['code' => 'driver_daily', 'name' => 'Driver (daily)', 'name_ur' => 'ڈرائیور (دیہاڑی)', 'basis' => PayBasis::PerDay, 'activity' => null],
     ];
 
     public function __construct(

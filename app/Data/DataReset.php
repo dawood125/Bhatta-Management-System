@@ -19,9 +19,9 @@ use Illuminate\Validation\ValidationException;
  * Wipes the current kiln's data, by its owner only, after a backup (client, 2026-11-25).
  *
  * - Clear entries: every transaction goes (sales, production, purchases, usage, payments,
- *   wages, settlements, attendance, trolley costs, expenses, day closes, the journal) and every
+ *   wages, settlements, attendance, trolley and machine entries, expenses, day closes, the journal) and every
  *   opening balance is set to 0, so all balances and stock are 0. Settings, products,
- *   materials, rates, users and the lists of parties, workers, trolleys and accounts stay.
+ *   materials, rates, users and the lists of parties, workers, trolleys, machines and accounts stay.
  * - Factory reset: everything of this kiln goes except its profile and the owner's login; other
  *   users lose access to it; the default settings are created again, like a fresh install.
  *
@@ -64,6 +64,8 @@ class DataReset
         'settlements',
         'attendances',
         'trolley_costs',
+        'machine_works',
+        'machine_costs',
         'expenses',
         'day_close_counts',
         'day_closes',
@@ -79,6 +81,7 @@ class DataReset
      */
     private const SETUP_TABLES = [
         'trolleys',
+        'machines',
         'labour_rates',
         'workers',
         'parties',

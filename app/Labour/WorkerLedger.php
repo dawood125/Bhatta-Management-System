@@ -81,17 +81,19 @@ class WorkerLedger
      * What happened on each worker's account in a period: the balance brought forward, earned,
      * advances and payments (net of money paid back), deductions, and the balance at the end.
      * A reversal counts against what it reverses. "payments" is the part of "advances" that was
-     * wages paid (used to tell wages from advance in advanceSplit()).
+     * wages paid (used to tell wages from advance in advanceSplit()). "machine_rent" is the part of
+     * "earned" that a driver earned with the kiln's machines, and "machine_costs" the part of
+     * "deductions" that is their oil and maintenance.
      *
      * @param  list<int>  $workerIds
-     * @return array<int, array{brought_forward: Money, earned: Money, advances: Money, deductions: Money, payments: Money, payable: Money}>
+     * @return array<int, array{brought_forward: Money, earned: Money, machine_rent: Money, advances: Money, deductions: Money, machine_costs: Money, payments: Money, payable: Money}>
      */
     public function periodSummary(array $workerIds, CarbonInterface $from, CarbonInterface $to): array
     {
         $opening = $this->balances($workerIds, $from->copy()->subDay());
         $sums = [];
         foreach ($workerIds as $id) {
-            $sums[$id] = ['opening' => 0, 'earned' => 0, 'advances' => 0, 'deductions' => 0, 'payments' => 0];
+            $sums[$id] = ['opening' => 0, 'earned' => 0, 'advances' => 0, 'deductions' => 0, 'payments' => 0, 'machine_rent' => 0, 'machine_costs' => 0];
         }
 
         if ($workerIds !== []) {
@@ -109,9 +111,10 @@ class WorkerLedger
                 ->get();
 
             foreach ($rows as $row) {
-                $bucket = match (JournalType::tryFrom($row->kind)) {
-                    JournalType::Wages => 'earned',
-                    JournalType::WorkerDeduction => 'deductions',
+                $kind = JournalType::tryFrom($row->kind);
+                $bucket = match ($kind) {
+                    JournalType::Wages, JournalType::MachineWork => 'earned',
+                    JournalType::WorkerDeduction, JournalType::MachineCost => 'deductions',
                     // An opening balance dated inside the period counts as brought forward.
                     JournalType::OpeningBalance => 'opening',
                     default => 'advances', // advances, earlier payments, money paid back
@@ -119,8 +122,12 @@ class WorkerLedger
                 // Earned is money owed to the worker (credit); the others are taken off (debit).
                 $sums[(int) $row->worker_id][$bucket] += in_array($bucket, ['earned', 'opening'], true) ? (int) $row->net : -(int) $row->net;
                 // Wages already paid in the period are part of "advances" but are not an advance.
-                if (JournalType::tryFrom($row->kind) === JournalType::WagePayment) {
+                if ($kind === JournalType::WagePayment) {
                     $sums[(int) $row->worker_id]['payments'] -= (int) $row->net;
+                } elseif ($kind === JournalType::MachineWork) {
+                    $sums[(int) $row->worker_id]['machine_rent'] += (int) $row->net;
+                } elseif ($kind === JournalType::MachineCost) {
+                    $sums[(int) $row->worker_id]['machine_costs'] -= (int) $row->net;
                 }
             }
         }
@@ -132,8 +139,10 @@ class WorkerLedger
             $result[$id] = [
                 'brought_forward' => Money::fromPaisa($broughtForward),
                 'earned' => Money::fromPaisa($sums[$id]['earned']),
+                'machine_rent' => Money::fromPaisa($sums[$id]['machine_rent']),
                 'advances' => Money::fromPaisa($sums[$id]['advances']),
                 'deductions' => Money::fromPaisa($sums[$id]['deductions']),
+                'machine_costs' => Money::fromPaisa($sums[$id]['machine_costs']),
                 'payments' => Money::fromPaisa($sums[$id]['payments']),
                 'payable' => Money::fromPaisa($payable),
             ];

@@ -60,6 +60,7 @@ function routePermissions(): array
         'labour.index' => Permission::LabourView,
         'labour.workers.show' => Permission::LabourView,
         'labour.work' => Permission::LabourView,
+        'labour.machines' => Permission::LabourView,
         'labour.attendance' => Permission::LabourView,
         'labour.settlements' => Permission::LabourView,
         'labour.settlements.create' => Permission::LabourPay,

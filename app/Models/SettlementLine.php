@@ -19,8 +19,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $worker_id
  * @property Money $brought_forward
  * @property Money $earned
+ * @property Money $machine_rent the part of earned that is machine rent
  * @property Money $advances
  * @property Money $deductions
+ * @property Money $machine_costs the part of deductions that is machine oil and maintenance
  * @property Money $payable
  * @property Money|null $advance_taken_back
  * @property Money|null $advance_left
@@ -40,8 +42,10 @@ class SettlementLine extends Model
         return [
             'brought_forward' => MoneyCast::class,
             'earned' => MoneyCast::class,
+            'machine_rent' => MoneyCast::class,
             'advances' => MoneyCast::class,
             'deductions' => MoneyCast::class,
+            'machine_costs' => MoneyCast::class,
             'payable' => MoneyCast::class,
             'advance_taken_back' => MoneyCast::class,
             'advance_left' => MoneyCast::class,

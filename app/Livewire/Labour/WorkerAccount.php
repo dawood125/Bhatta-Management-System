@@ -14,6 +14,8 @@ use App\Livewire\Concerns\RunsActions;
 use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Models\LabourRate;
+use App\Models\MachineCost;
+use App\Models\MachineWork;
 use App\Models\TreasuryAccount;
 use App\Models\User;
 use App\Models\WorkEntry;
@@ -36,6 +38,7 @@ use Livewire\Component;
  *
  * @property-read array{opening: Money, brought_forward: Money, rows: list<array{line: JournalLine, earned: Money, taken: Money, balance: Money}>, closing: Money, total_earned: Money, total_taken: Money, page: int, pages: int, count: int}|null $statement Livewire computed property
  * @property-read array<int, WorkEntry> $workEntries Livewire computed property
+ * @property-read array{work: array<int, MachineWork>, costs: array<int, MachineCost>} $machineEntries Livewire computed property
  * @property-read Money $currentBalance Livewire computed property
  * @property-read LabourRate|null $currentRate Livewire computed property
  * @property-read LabourRate|null $workRate Livewire computed property
@@ -129,6 +132,22 @@ class WorkerAccount extends Component
         $entryIds = collect($this->statement['rows'] ?? [])->map(fn (array $row) => $row['line']->journal_entry_id)->unique()->values();
 
         return WorkEntry::query()->with('productionEntry')->whereIn('journal_entry_id', $entryIds)->get()->keyBy('journal_entry_id')->all();
+    }
+
+    /**
+     * The machine work and costs behind the statement's rows, by journal entry.
+     *
+     * @return array{work: array<int, MachineWork>, costs: array<int, MachineCost>}
+     */
+    #[Computed]
+    public function machineEntries(): array
+    {
+        $entryIds = collect($this->statement['rows'] ?? [])->map(fn (array $row) => $row['line']->journal_entry_id)->unique()->values();
+
+        return [
+            'work' => MachineWork::query()->with('machine')->whereIn('journal_entry_id', $entryIds)->get()->keyBy('journal_entry_id')->all(),
+            'costs' => MachineCost::query()->with('machine')->whereIn('journal_entry_id', $entryIds)->get()->keyBy('journal_entry_id')->all(),
+        ];
     }
 
     #[Computed]
@@ -261,7 +280,7 @@ class WorkerAccount extends Component
         $this->showDialog = false;
         $this->dialog = '';
         $this->toast($message);
-        unset($this->statement, $this->workEntries, $this->currentBalance, $this->accountBalance);
+        unset($this->statement, $this->workEntries, $this->machineEntries, $this->currentBalance, $this->accountBalance);
     }
 
     #[Computed]

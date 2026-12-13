@@ -141,7 +141,7 @@
                         <x-ui.input id="work-form-amount" wire:model="form.amount" inputmode="decimal" :suffix="__('Rs')" dir="ltr" autocomplete="off" />
                     </x-ui.field>
                 @elseif ($basis !== null)
-                    <x-ui.field :label="$basis->quantityLabel()" for="work-form-quantity" error="form.quantity" required :hint="$basis === PayBasis::PerDay ? __('Half days as .5') : null">
+                    <x-ui.field :label="$basis->quantityLabel()" for="work-form-quantity" error="form.quantity" required :hint="$basis === PayBasis::PerDay ? __('Half days as .5. Leave out days the worker drove a machine.') : null">
                         <x-ui.input id="work-form-quantity" wire:model.live.debounce.400ms="form.quantity" inputmode="decimal" dir="ltr" autocomplete="off" />
                     </x-ui.field>
                     <div class="rounded-[var(--radius-control)] bg-stone-50 px-3 py-2 text-sm ring-1 ring-stone-200 sm:col-span-2" aria-live="polite">
